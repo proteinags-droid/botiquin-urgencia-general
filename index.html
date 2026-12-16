@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Botiquín">
+<title>Botiquín Urgencia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css?v=2.0.1">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <img src="assets/ist-logo.png" alt="IST" class="logo">
+      <div class="brand-t" id="tituloApp">Botiquín Urgencia</div>
+    </div>
+    <div class="datebar">
+      <button class="ib" id="prevDay" aria-label="Día anterior"><svg viewBox="0 0 11 18"><path d="M9 1.5 1.5 9 9 16.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <label class="datepick">
+        <span id="fechaTxt"></span>
+        <input type="date" id="fechaInput" aria-label="Elegir fecha">
+      </label>
+      <button class="ib" id="nextDay" aria-label="Día siguiente"><svg viewBox="0 0 11 18"><path d="M2 1.5 9.5 9 2 16.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="topright">
+      <button class="chip-today" id="hoyBtn" hidden>Hoy</button>
+      <button class="syncpill" id="syncPill" title="Estado de sincronización"><i></i><span>…</span></button>
+      <button class="userchip" id="userChip" title="Mi cuenta" aria-label="Mi cuenta"></button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+    <button data-view="inicio"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 14 5l9.5 7.5"/><path d="M7 11v11.5h5.5V17h3v5.5H21V11"/></svg><span>Inicio</span></button>
+    <button data-view="conteo"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="16" height="19.5" rx="3"/><path d="M11 4.5h6v3h-6z"/><path d="m10 15 2.8 2.8L18.5 12"/></svg><span>Contar</span></button>
+    <button data-view="recetas"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10" width="21" height="8" rx="4" transform="rotate(-35 14 14)"/><path d="m11.2 9.7 5.6 8.6"/></svg><span>Recetas</span></button>
+    <button data-view="resumen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 23V13M11 23V8M17 23v-6M23 23V5"/></svg><span>Cuadratura</span></button>
+    <button data-view="mas"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="14" r="1.6" fill="currentColor" stroke="none"/><circle cx="14" cy="14" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="14" r="1.6" fill="currentColor" stroke="none"/></svg><span>Más</span></button>
+</nav>
+
+<div class="demo-banner" id="demoBanner" hidden>Modo demostración · los datos quedan solo en este equipo</div>
+
+<main id="main" class="main"></main>
+
+<dialog id="modal" class="modal">
+  <form method="dialog" class="modal-in">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <img src="assets/ist-logo.png" alt="IST" class="login-logo">
+    <h1>Botiquín</h1>
+    <p class="muted" id="loginSub"></p>
+    <label class="fld">
+      <span>Tu nombre</span>
+      <input id="loginName" list="loginNames" autocomplete="name" placeholder="Nombre y apellido">
+      <datalist id="loginNames"></datalist>
+    </label>
+    <label class="fld" id="loginClaveWrap">
+      <span>Clave del equipo</span>
+      <input id="loginClave" type="password" autocomplete="current-password" placeholder="La entrega el encargado">
+    </label>
+    <p class="err" id="loginErr"></p>
+    <button class="btn primary big" id="loginBtn">Entrar</button>
+  </div>
+</div>
+
+<script src="config.js?v=2.0.1"></script>
+<script src="app.js?v=2.0.1"></script>
+</body>
+</html>
