@@ -4,7 +4,7 @@
    Datos: registro de movimientos (solo se agregan, nunca se sobrescriben),
    así varias personas pueden trabajar a la vez desde distintos equipos.
    ===================================================================== */
-const VERSION = '2.1.1';
+const VERSION = '2.1.2';
 const CFG = Object.assign({ api: '', titulo: 'Botiquín Urgencia', subtitulo: '', cambioDia: '08:00', cambioNoche: '20:00' }, window.BOTIQUIN || {});
 
 /* ---------- Catálogo inicial (planilla en papel) ---------- */
@@ -204,7 +204,7 @@ function resumenConteo(fecha, campo) {
    ===================================================================== */
 async function api(action, payload = {}) {
   if (!REMOTE) return localApi(action, { user: S.user, ...payload });
-  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000);
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 25000), claveUsada = S.clave;
   try {
     const res = await fetch(API_URL, {
       method: 'POST', redirect: 'follow', signal: ctrl.signal,
@@ -212,7 +212,7 @@ async function api(action, payload = {}) {
       body: JSON.stringify({ action, clave: S.clave, user: S.user, ...payload })
     });
     const j = await res.json();
-    if (!j.ok) { const e = new Error(j.error || 'Error del servidor'); e.code = j.code; throw e; }
+    if (!j.ok) { const e = new Error(j.error || 'Error del servidor'); e.code = j.code; e.claveUsada = claveUsada; throw e; }
     return j;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('El servidor no respondió');
@@ -277,8 +277,11 @@ async function sincronizar() {
     if (r.alertas && r.alertas.length) toast(r.alertas.join(' · '), 5000);
     setSync(REMOTE ? 'ok' : 'demo');
   } catch (e) {
-    if (e.code === 'clave') { mostrarLogin('La clave del equipo cambió. Ingrésala de nuevo.'); }
-    setSync('error', e.message);
+    if (e.code === 'clave' && e.claveUsada !== S.clave) again = true; // se cambió la clave en este equipo mientras viajaba: reintentar con la nueva
+    else {
+      if (e.code === 'clave') mostrarLogin('La clave del equipo cambió. Ingrésala de nuevo.');
+      setSync('error', e.message);
+    }
   } finally {
     syncing = false; invalidar(); renderSeguro();
     if (again) { again = false; programarSync(200); }
