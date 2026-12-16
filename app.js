@@ -4,7 +4,7 @@
    Datos: registro de movimientos (solo se agregan, nunca se sobrescriben),
    así varias personas pueden trabajar a la vez desde distintos equipos.
    ===================================================================== */
-const VERSION = '2.0.1';
+const VERSION = '2.1.0';
 const CFG = Object.assign({ api: '', titulo: 'Botiquín Urgencia', subtitulo: '', cambioDia: '08:00', cambioNoche: '20:00' }, window.BOTIQUIN || {});
 
 /* ---------- Catálogo inicial (planilla en papel) ---------- */
@@ -336,6 +336,7 @@ const SVG = {
   calc: sv('0 0 20 20', '<rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 6h6M7 10h.01M10 10h.01M13 10h.01M7 13.5h.01M10 13.5h.01M13 13.5h.01"/>', `${ST} stroke-width="1.8"`),
   box: sv('0 0 20 20', '<path d="M3 6.5 10 3l7 3.5v7L10 17l-7-3.5z"/><path d="M3 6.5 10 10l7-3.5M10 10v7"/>', `${ST} stroke-width="1.6"`),
   cloud: sv('0 0 20 20', '<path d="M6 15.5h8.5a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 5 9.5a3 3 0 0 0 1 6z"/>', `${ST} stroke-width="1.7"`),
+  lock: sv('0 0 20 20', '<rect x="4" y="9" width="12" height="8.5" rx="2"/><path d="M6.8 9V6.5a3.2 3.2 0 0 1 6.4 0V9"/>', `${ST} stroke-width="1.7"`),
   play: sv('0 0 20 20', '<path d="M6.5 4.5v11l9-5.5z"/>', `${ST} stroke-width="1.7"`)
 };
 const lt = (t, sub = '', extra = '') => `<header class="lt"><div><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra}</header>`;
@@ -763,6 +764,7 @@ function vMas() {
   if (sub === 'pers') return vPersonal();
   if (sub === 'correo') return vCorreo();
   if (sub === 'ajustes') return vAjustes();
+  if (sub === 'claves') return vClaves();
   const m = (k, color, icon, t, s) => filaMenu('sub', `data-sub="${k}"`, color, icon, t, s);
   main().innerHTML = `
     ${lt('Más')}
@@ -780,6 +782,7 @@ function vMas() {
       ${m('correo', 'blue', SVG.mail, 'Correos y alertas', S.cfg.correos ? esc(S.cfg.correos) : 'Sin correos configurados')}
       ${m('cat', 'green', SVG.pill, 'Medicamentos', `${activos().length} en la lista`)}
       ${m('pers', 'orange', SVG.people, 'Personal', pl(S.personal.length, 'persona'))}
+      ${m('claves', 'indigo', SVG.lock, 'Claves de acceso', 'Cambiar la clave para entrar')}
     </div>
     <div class="group">${m('ajustes', 'gray', SVG.gear, 'Ajustes', REMOTE ? 'Horario de turnos y conexión' : 'Modo demostración')}</div>
     <p class="gf" style="text-align:center">Botiquín Urgencia ${VERSION}</p>`;
@@ -849,6 +852,22 @@ function vCorreo() {
     <div class="group tight"><label class="row"><div class="grow t">Clave de encargado</div><input id="admClave" type="password" class="rin" placeholder="Requerida" autocomplete="off"></label></div>
     <div class="stack" style="margin-top:16px"><button class="btn primary big" data-act="cfgSave">Guardar</button><button class="btn big" data-act="reporteAhora">Enviar reporte de este día ahora</button></div>
     ${REMOTE ? '' : gf('En modo demostración no se envían correos.')}`;
+}
+function vClaves() {
+  const campo = (id, t, ph, extra = '') => `<label class="row"><div class="grow t">${t}</div><input id="${id}" class="rin" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" ${extra}></label>`;
+  main().innerHTML = volver('Claves de acceso') + `
+    ${gh('Clave del equipo')}
+    <div class="group tight">${campo('clvEquipo', 'Nueva clave', 'Mínimo 4 caracteres')}</div>
+    ${gf('La usa todo el personal para entrar. Al cambiarla, los demás equipos la pedirán de nuevo la próxima vez que se conecten.')}
+    <div style="height:22px"></div>
+    ${gh('Clave de encargado')}
+    <div class="group tight">${campo('clvAdmin', 'Nueva clave', 'Dejar igual', 'type="password"')}</div>
+    ${gf('Opcional. Mínimo 6 caracteres y distinta a la del equipo.')}
+    <div style="height:22px"></div>
+    <div class="group tight"><label class="row"><div class="grow t">Clave de encargado actual</div><input id="admClave" type="password" class="rin" placeholder="Requerida" autocomplete="off"></label></div>
+    <div class="stack" style="margin-top:16px"><button class="btn primary big" data-act="clvSave">Guardar claves</button></div>
+    ${REMOTE ? '' : gf('En modo demostración no se usan claves.')}`;
+  setTimeout(() => $('#clvEquipo')?.focus(), 50);
 }
 function vAjustes() {
   main().innerHTML = volver('Ajustes') + `
@@ -1045,6 +1064,18 @@ document.addEventListener('click', async ev => {
       const malos = cfg.correos.split(/[,;\s]+/).filter(Boolean).filter(c => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c));
       if (malos.length) return toast('Correo no válido: ' + malos[0], 4000);
       if (await adminAccion(clave => api('saveConfig', { admin: clave, cfg }))) { toast('Guardado'); render(); }
+      break;
+    }
+    case 'clvSave': {
+      const equipo = $('#clvEquipo').value.trim(), nuevaAdmin = $('#clvAdmin').value.trim();
+      if (equipo.length < 4) return toast('La clave del equipo debe tener al menos 4 caracteres', 4000);
+      if (nuevaAdmin && nuevaAdmin.length < 6) return toast('La clave de encargado debe tener al menos 6 caracteres', 4000);
+      if (nuevaAdmin && nuevaAdmin === equipo) return toast('La clave de encargado debe ser distinta a la del equipo', 4000);
+      if (!REMOTE) return toast('En modo demostración no se usan claves');
+      if (await adminAccion(async clave => { await api('saveClaves', { admin: clave, equipo, nuevaAdmin }); S.clave = equipo; LS.set('clave', equipo); })) {
+        modal('Claves actualizadas', `<p>La nueva clave del equipo es <b>${esc(equipo)}</b>.</p><p>Entrégala al personal: los demás equipos la pedirán al conectarse.</p>${nuevaAdmin ? '<p>La clave de encargado también cambió.</p>' : ''}`, [{ label: 'Listo', cls: 'primary' }]);
+        S.masSub = ''; render();
+      }
       break;
     }
     case 'reporteAhora': try { const r = await api('sendReport', { fecha: S.fecha }); toast(r.msg || 'Reporte enviado', 4000); } catch (e) { toast(e.message, 4000); } break;
