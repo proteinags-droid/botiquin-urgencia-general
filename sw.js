@@ -1,5 +1,5 @@
 /* Guarda la app para abrirla aunque falle la red. Siempre intenta la versión nueva primero. */
-const CACHE = 'botiquin-v2.1.0';
+const CACHE = 'botiquin-v2.1.1';
 const APP = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'icon.svg', 'assets/ist-logo.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

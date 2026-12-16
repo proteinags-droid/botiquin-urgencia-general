@@ -6,7 +6,7 @@
  *      los datos quedan solo en el dispositivo que la usa.
  */
 window.BOTIQUIN = {
-  api: 'https://script.google.com/macros/s/AKfycbyuC-o9_oD7slq8boxZiRIhs4nl_2LPIzCRW8bIhChXppEgaY1vmR-A34SIcvEePD2eag/exec',
+  api: 'https://script.google.com/macros/s/AKfycbwVDhV2rYPXfQcZp42ZrHy22-lz1D1IlPPT2E8ijgsFEuELjdD_JyOzalU8dc94bTj2/exec',
   titulo: 'Botiquín Urgencia',
   subtitulo: 'Urgencia General · Salvo Providencia',
   cambioDia: '08:00',   // inicio del Turno Largo
